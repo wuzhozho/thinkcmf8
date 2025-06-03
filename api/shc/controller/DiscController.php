@@ -9,11 +9,10 @@
 namespace api\shc\controller;
 
 use api\shc\model\ShcCodeModel;
-use api\shc\model\ShcDiscCodeModel;
 use api\shc\model\ShcDiscDetailModel;
 use api\shc\model\ShcDiscResultModel;
 use cmf\controller\RestBaseController;
-use think\Db;
+use think\facade\Db;
 
 class pos{
     var $h=0;
@@ -86,40 +85,41 @@ class DiscController extends RestBaseController
             }
          }
 
+         // 获取POST数据
          $datajson = $this->request->param('data');
+         $datajson = html_entity_decode($datajson);
          $data =json_decode($datajson);
-//        var_dump($data);
 
-        if(!$data)
-        {
-            return $this->error("未知错误456");
-        }
-        // 记录数据库日志
-        $detail = new ShcDiscDetailModel();
-        $detail->data([
-            'code' => $authcode,
-            'result'    => $datajson,
-            'add_time' => date("Y-m-d H:i:s",time()),
-        ]);
-        $detail->save();
+         if(!$data)
+         {
+             return $this->error("未知错误456");
+         }
+         
+         // 记录数据库日志
+         $detail = new ShcDiscDetailModel();
+         $detail->data([
+             'code' => $authcode,
+             'result'    => $datajson,
+             'add_time' => date("Y-m-d H:i:s",time()),
+         ]);
+         $detail->save();
 
-        //1，2，3，4答案对应的数据库里的真实答案（以角个数定）
-        $dbanswer = DB::name('shc_disk')->all();
+         //1，2，3，4答案对应的数据库里的真实答案（以角个数定）
+         $dbanswer = Db::name('shc_disc')->select()->toArray();
 
-        // 找到真的答案
-        foreach($data as $key => $value){
+         // 找到真的答案
+         foreach($data as $key => $value){
 //            var_dump($key); // 0 , 1,2
 //            var_dump($value); //  'm' => int 'l' => int 2
 //            var_dump($dbanswer[$key]["m".$value->m]);  // dbanswer 序号id与题目相同
             $value->m =$dbanswer[$key]["m".$value->m];
             $value->l =$dbanswer[$key]["l".$value->l];
-        }
+         }
 
 // 分别计算真答案的个数         // Z-2，三角-3，正方-4 五星-5 N-0
         $dm = new disc();
         $dl = new disc();
         foreach($data as $key => $value){
-//            var_dump($value->m . "," .$value->l);
             switch ($value->m)
             {
                 case 2:
@@ -373,7 +373,7 @@ class DiscController extends RestBaseController
      * @throws \think\exception\DbException
      */
     function authcodeOK($code){
-        log4()->debug($code);
+        trace($code, 'debug');
         if($code){
             $authcode = new ShcCodeModel();
             $coder = $authcode->where(['code'=>$code,'status'=>1])
@@ -420,10 +420,8 @@ class DiscController extends RestBaseController
 //            $authcode=mt_rand(10,30);
             //先逻辑删除所有同名的验证码
 
-            $ma->save([
-                'status' => 0,
-                'end_time3' => date("Y-m-d H:i:s",time()),
-            ],['code' => $authcode,'status' => 1]);
+            $ma->where(['code' => strval($authcode),'status' => 1])
+               ->update(['status' => 0, 'end_time3' => date("Y-m-d H:i:s",time())]);
 
             $ma = new ShcCodeModel();
             $time2 = strtotime("+". $hours ." hour", time());

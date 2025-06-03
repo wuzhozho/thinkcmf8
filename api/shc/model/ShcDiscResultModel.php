@@ -13,5 +13,6 @@ use think\Model;
 
 class ShcDiscResultModel extends Model
 {
-
+    // 设置当前模型对应的表名
+    protected $name = 'shc_disc_result';
 }
