@@ -1,5 +1,10 @@
 ==============shc
+http://127.0.0.1:8000/shc/quest/show
+
+
 http://127.0.0.1:8000/shc/disc/code
+10086
+http://127.0.0.1:8000/shc/disc/show
 
 
 ThinkCMF 8.0.1 让你更自由地飞
