@@ -21,9 +21,9 @@ const startTest = () => {
     <!-- 欢迎页 -->
     <div class="text-center space-y-10 w-full max-w-lg">
       <div class="space-y-4">
-        <h2 class="text-[#CA8A04] font-bold tracking-widest text-sm uppercase">Professional Assessment</h2>
+        <h2 class="text-[#CA8A04] font-bold tracking-widest text-sm uppercase">专业行为风格测评</h2>
         <h1 class="text-6xl font-extrabold text-[#1C1917] tracking-tight leading-tight">
-          DISC<br/>Personality
+          DISC<br/>性格测试
         </h1>
         <p class="text-[#44403C] text-lg leading-relaxed max-w-sm mx-auto">
           探索您的行为风格。专业、深入、客观的自我认知工具。
@@ -37,7 +37,7 @@ const startTest = () => {
           <input 
             v-model="nameInput"
             type="text"
-            placeholder="Name"
+            placeholder="您的名字"
             class="w-full bg-[#FAFAF9] border-2 border-[#E7E5E4] rounded-lg px-4 py-4 text-[#1C1917] placeholder-stone-400 focus:outline-none focus:border-[#1C1917] transition-colors font-medium text-lg"
             @keyup.enter="startTest"
           />
@@ -48,7 +48,7 @@ const startTest = () => {
           :disabled="!nameInput.trim()"
           class="mt-6 w-full py-4 bg-[#CA8A04] hover:bg-[#A16207] text-white rounded-lg text-lg font-bold tracking-wide transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-orange-900/10 cursor-pointer"
         >
-          START ASSESSMENT
+          开始测试
         </button>
       </div>
       

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:setup": "wrangler d1 execute disc_prod --local --file=./db/schema.sql",
+    "db:dev": "vite build && wrangler pages dev dist --d1 DB=disc_prod"
   },
   "dependencies": {
     "pinia": "^3.0.4",
@@ -18,6 +20,7 @@
     "@tailwindcss/vite": "^4.1.18",
     "@vitejs/plugin-vue": "^6.0.1",
     "tailwindcss": "^4.1.18",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "wrangler": "^4.63.0"
   }
 }

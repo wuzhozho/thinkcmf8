@@ -38,6 +38,8 @@ export const useQuizStore = defineStore('quiz', () => {
     { id: 28, options: ["应对有分寸", "开拓力强的", "乐观的", "乐于助人的"] }
   ])
 
+  const userName = ref('')
+
   // User answers
   // Structure: { [questionIndex]: { m: optionIndex, l: optionIndex } }
   // optionIndex: 0-3 (corresponding to the 4 options)
@@ -59,6 +61,10 @@ export const useQuizStore = defineStore('quiz', () => {
   // ----------------------------------------------------------------
   // 3. Actions
   // ----------------------------------------------------------------
+  function setUserName(name) {
+    userName.value = name
+  }
+
   function selectOption(type, optionIndex) {
     // type: 'm' (Most) or 'l' (Least)
     // optionIndex: 0-3
@@ -107,6 +113,7 @@ export const useQuizStore = defineStore('quiz', () => {
   // ----------------------------------------------------------------
   return {
     questions,
+    userName,
     answers,
     currentQuestionIndex,
     currentQuestion,
@@ -115,12 +122,13 @@ export const useQuizStore = defineStore('quiz', () => {
     selectOption,
     nextQuestion,
     prevQuestion,
+    setUserName,
     reset
   }
 }, {
   persist: {
     key: 'disc-quiz-v1',
     storage: localStorage,
-    paths: ['answers', 'currentQuestionIndex', 'isFinished']
+    paths: ['answers', 'currentQuestionIndex', 'isFinished', 'userName']
   }
 })

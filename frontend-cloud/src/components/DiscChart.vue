@@ -28,8 +28,8 @@
         <!-- Segment & Numbers Panel (Bottom) -->
         <g id="panel_segment">
           <rect id="box_segment" fill="#1C1917" stroke="#1C1917" x="20" y="428" width="310" height="44" />
-          <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="445" x="300" stroke="none" fill="#A8A29E">SEGMENT</text>
-          <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="460" x="300" stroke="none" fill="#A8A29E">NUMBERS</text>
+          <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="445" x="300" stroke="none" fill="#A8A29E">区间</text>
+          <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="460" x="300" stroke="none" fill="#A8A29E">数值</text>
           
           <rect fill="#ffffff" stroke="#E7E5E4" x="39" y="433" width="40" height="35" rx="4" />
           <rect fill="#ffffff" stroke="#E7E5E4" x="99" y="433" width="40" height="35" rx="4" />
@@ -46,8 +46,8 @@
         <template v-if="resultType">
             <g id="panel_pattern">
             <rect id="box_pattern" fill="#1C1917" stroke="#1C1917" x="20" y="488" width="310" height="44" />
-            <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="505" x="300" stroke="none" fill="#A8A29E">CLASSICAL</text>
-            <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="520" x="300" stroke="none" fill="#A8A29E">PATTERNS</text>
+            <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="505" x="300" stroke="none" fill="#A8A29E">典型</text>
+            <text xml:space="preserve" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="520" x="300" stroke="none" fill="#A8A29E">模式</text>
             <rect stroke="#E7E5E4" fill="#ffffff" x="39" y="493" width="220" height="35" rx="4" />
             <text fill="#1C1917" stroke="none" x="142.5" y="516" font-size="18" font-family="Inter, sans-serif" font-weight="bold" text-anchor="middle">{{ resultType }}</text>
             </g>
@@ -56,7 +56,7 @@
         <!-- Side Bars (Segment/Intensity Indicators) -->
         <!-- Just static visuals from original SVG -->
         <g id="segment_number">
-             <text font-weight="bold" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="110" x="310" fill="#78716C">RANGE</text>
+             <text font-weight="bold" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" y="110" x="310" fill="#78716C">范围</text>
              <rect fill="#E7E5E4" x="308" y="118" width="22" height="301" rx="4" />
              <!-- Numbers 7 to 1 descending -->
              <text fill="#78716C" x="320" y="147" font-size="16" font-family="Inter, sans-serif" text-anchor="middle">7</text>

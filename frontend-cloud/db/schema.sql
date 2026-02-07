@@ -1,0 +1,8 @@
+DROP TABLE IF EXISTS results;
+CREATE TABLE results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_name TEXT NOT NULL,
+  scores_json TEXT NOT NULL,
+  result_type TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
