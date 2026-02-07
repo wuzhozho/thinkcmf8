@@ -31,33 +31,33 @@ const continueTest = () => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center min-h-screen p-6 relative z-10 w-full overflow-hidden bg-[#F5F5F7] font-sans selection:bg-orange-500/20">
+  <div class="flex flex-col items-center justify-center h-screen w-full overflow-hidden bg-[#F5F5F7] font-sans selection:bg-orange-500/20 relative">
       
     <!-- Dynamic Background -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute -top-[30%] -left-[10%] w-[70vw] h-[70vw] bg-orange-200/40 rounded-full blur-[120px] mix-blend-multiply animate-blob"></div>
         <div class="absolute top-[20%] -right-[10%] w-[60vw] h-[60vw] bg-amber-200/40 rounded-full blur-[100px] mix-blend-multiply animate-blob animation-delay-2000"></div>
         <div class="absolute -bottom-[20%] left-[20%] w-[60vw] h-[60vw] bg-yellow-200/40 rounded-full blur-[100px] mix-blend-multiply animate-blob animation-delay-4000"></div>
     </div>
 
     <!-- 欢迎页 -->
-    <div class="relative z-10 text-center space-y-8 w-full max-w-lg">
-      <div class="space-y-4">
+    <div class="relative z-10 text-center space-y-6 md:space-y-8 w-full max-w-lg px-6 flex flex-col justify-center h-full">
+      <div class="space-y-4 shrink-0">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/50 backdrop-blur-md border border-white/20 shadow-sm mb-2">
             <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
             <h2 class="text-orange-600/80 font-bold tracking-widest text-xs uppercase">专业行为风格测评</h2>
         </div>
-        <h1 class="text-6xl font-black text-[#1D1D1F] tracking-tighter leading-[0.9] drop-shadow-sm">
+        <h1 class="text-5xl md:text-6xl font-black text-[#1D1D1F] tracking-tighter leading-[0.9] drop-shadow-sm">
           DISC<br/>
           <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500">性格测试</span>
         </h1>
-        <p class="text-[#1D1D1F]/60 text-lg leading-relaxed max-w-sm mx-auto font-medium">
+        <p class="text-[#1D1D1F]/60 text-base md:text-lg leading-relaxed max-w-sm mx-auto font-medium">
           探索行为风格的奥秘。<br>专业、深入、客观的自我认知工具。
         </p>
       </div>
       
       <!-- 继续测试 Card -->
-      <div v-if="hasSession" class="bg-white/70 backdrop-blur-xl border border-white/40 rounded-3xl p-6 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] text-left mb-6 relative overflow-hidden group">
+      <div v-if="hasSession" class="bg-white/70 backdrop-blur-xl border border-white/40 rounded-3xl p-6 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] text-left relative overflow-hidden group shrink-0">
           <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
           <h3 class="font-bold text-[#1D1D1F] text-xl mb-2 flex items-center gap-2">
             👋 欢迎回来, {{ savedName }}
@@ -80,7 +80,7 @@ const continueTest = () => {
       </div>
 
       <!-- 姓名输入 Card -->
-      <div v-else class="bg-white/70 backdrop-blur-xl border border-white/40 rounded-[2rem] p-8 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] transition-all hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] hover:-translate-y-1 duration-500 group">
+      <div v-else class="bg-white/70 backdrop-blur-xl border border-white/40 rounded-[2rem] p-6 md:p-8 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] transition-all hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] hover:-translate-y-1 duration-500 group shrink-0">
         <label class="block text-left text-sm font-bold text-[#1D1D1F]/80 mb-3 pl-1 uppercase tracking-wider">开启自我探索之旅</label>
         <div class="relative group/input">
           <input 
@@ -102,7 +102,7 @@ const continueTest = () => {
       </div>
       
       <!-- 其他测试入口 -->
-      <div class="mt-10">
+      <div class="mt-8 md:mt-10 shrink-0">
         <p class="text-xs font-bold text-[#1D1D1F]/40 uppercase tracking-widest mb-4">更多精彩测试</p>
         <div class="flex justify-center">
             <router-link 
@@ -121,7 +121,7 @@ const continueTest = () => {
         </div>
       </div>
       
-      <p class="text-[10px] font-bold text-[#1D1D1F]/20 mt-10 tracking-widest uppercase">© DISC Professional Profile By Antigravity</p>
+      <p class="text-[10px] font-bold text-[#1D1D1F]/20 mt-8 md:mt-10 tracking-widest uppercase shrink-0">© DISC Professional Profile By Antigravity</p>
     </div>
 
   </div>

@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "db:setup": "wrangler d1 execute disc_prod --local --file=./db/schema.sql",
-    "db:dev": "vite build && wrangler pages dev dist --d1 DB=disc_prod"
+    "db:dev": "vite build && wrangler pages dev dist --d1 DB=disc_prod --ip 0.0.0.0"
   },
   "dependencies": {
     "pinia": "^3.0.4",

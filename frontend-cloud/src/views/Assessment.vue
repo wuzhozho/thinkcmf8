@@ -1,21 +1,22 @@
 <template>
-  <div class="assessment-page min-h-screen pb-20 bg-[#FAFAF9]">
+  <div class="assessment-page h-screen w-full bg-[#FAFAF9] flex flex-col overflow-hidden">
     <!-- Header/Nav -->
-    <div class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md shadow-sm border-b border-black/5 transaction-all duration-300">
+    <div class="shrink-0 bg-white/80 backdrop-blur-md shadow-sm border-b border-black/5 z-50">
         <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
             <h1 class="text-lg font-bold text-stone-900 tracking-tight flex items-center gap-2">
                 <span class="w-8 h-8 bg-stone-900 text-white rounded-lg flex items-center justify-center font-serif italic font-black text-xl">D</span>
                 <span>DISC <span class="text-amber-600 font-normal">测评</span></span>
             </h1>
             <div class="flex items-center gap-4">
-                <button @click="quickFill" class="text-[10px] font-mono text-stone-300 hover:text-amber-500 transition-colors uppercase tracking-widest border border-stone-100 px-2 py-1 rounded" title="Developer Tool">Dev: Auto Fill</button>
+                <button @click="quickFill" class="text-[10px] font-mono text-stone-300 hover:text-amber-500 transition-colors uppercase tracking-widest border border-stone-100 px-2 py-1 rounded" title="上帝之手：一键完成">⚡ DEV</button>
                 <router-link to="/" class="text-xs font-bold text-stone-500 hover:text-stone-900 uppercase tracking-widest transition-colors">退出</router-link>
             </div>
         </div>
     </div>
 
-    <!-- Main Content Area -->
-    <div class="max-w-3xl mx-auto mt-28 px-6 transition-all duration-500">
+    <!-- Main Content Area (Scrollable) -->
+    <div class="flex-1 overflow-y-scroll relative w-full scrollbar-thin scrollbar-thumb-stone-200 scrollbar-track-transparent">
+      <div class="max-w-3xl mx-auto px-6 py-8 md:py-12 transition-all duration-500 min-h-full flex flex-col justify-center">
       
       <Toast ref="toastRef" />
       <Modal 
@@ -33,10 +34,10 @@
       </div>
 
       <!-- Quiz Mode -->
-      <div v-else-if="!result" class="animate-fade-in-up">
+      <div v-else-if="!result" class="animate-fade-in-up pb-10 w-full">
         
         <!-- Progress Header -->
-        <div class="mb-10">
+        <div class="mb-6 md:mb-10">
             <div class="flex justify-between items-end mb-3">
                 <div class="flex flex-col">
                     <span class="text-stone-400 text-xs font-bold tracking-widest mb-1">第</span>
@@ -49,7 +50,7 @@
             </div>
         </div>
 
-        <div v-if="currentQuestion" class="bg-white rounded-2xl shadow-xl shadow-stone-200/50 p-5 md:p-8 border border-white/50 ring-1 ring-black/5 relative overflow-hidden">
+        <div v-if="currentQuestion" class="bg-white rounded-2xl shadow-xl shadow-stone-200/50 p-5 md:p-8 border border-white/50 ring-1 ring-black/5 relative overflow-hidden transition-all duration-300">
             <!-- Decorative background element -->
             <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-50 rounded-full blur-3xl opacity-50 pointer-events-none"></div>
 
@@ -85,9 +86,12 @@
                         
                         <!-- Most Radio -->
                         <div class="col-span-2 flex justify-center">
-                            <label class="cursor-pointer p-2 rounded-full hover:bg-amber-50 transition-colors" title="最像我">
+                            <label class="cursor-pointer p-2 rounded-full hover:bg-amber-50 transition-colors" 
+                                :class="{'opacity-20 cursor-not-allowed pointer-events-none': currentAnswer?.l === idx + 1}"
+                                title="最像我">
                                 <input type="radio" :name="'m-'+currentQuestion.id" 
                                     :checked="currentAnswer?.m === idx + 1"
+                                    :disabled="currentAnswer?.l === idx + 1"
                                     @change="selectOption('m', idx + 1)"
                                     class="peer sr-only" />
                                 <div class="w-8 h-8 rounded-full border-2 border-stone-200 flex items-center justify-center transition-all bg-white text-transparent peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:scale-110 shadow-sm">
@@ -98,9 +102,12 @@
 
                         <!-- Least Radio -->
                         <div class="col-span-2 flex justify-center">
-                            <label class="cursor-pointer p-2 rounded-full hover:bg-stone-100 transition-colors" title="最不像我">
+                            <label class="cursor-pointer p-2 rounded-full hover:bg-stone-100 transition-colors" 
+                                :class="{'opacity-20 cursor-not-allowed pointer-events-none': currentAnswer?.m === idx + 1}"
+                                title="最不像我">
                                 <input type="radio" :name="'l-'+currentQuestion.id" 
                                     :checked="currentAnswer?.l === idx + 1"
+                                    :disabled="currentAnswer?.m === idx + 1"
                                     @change="selectOption('l', idx + 1)"
                                     class="peer sr-only" />
                                 <div class="w-8 h-8 rounded-full border-2 border-stone-200 flex items-center justify-center transition-all bg-white text-transparent peer-checked:border-stone-400 peer-checked:bg-stone-400 peer-checked:text-white peer-checked:scale-110 shadow-sm">
@@ -118,9 +125,12 @@
                         <!-- Buttons Row -->
                         <div class="flex items-center gap-2">
                             <!-- Most Radio -->
-                            <label class="cursor-pointer p-1.5 rounded-full hover:bg-amber-50 transition-colors" title="最像我">
+                            <label class="cursor-pointer p-1.5 rounded-full hover:bg-amber-50 transition-colors" 
+                                :class="{'opacity-20 cursor-not-allowed pointer-events-none': currentAnswer?.l === idx + 1}"
+                                title="最像我">
                                 <input type="radio" :name="'m-mobile-'+currentQuestion.id+'-'+idx" 
                                     :checked="currentAnswer?.m === idx + 1"
+                                    :disabled="currentAnswer?.l === idx + 1"
                                     @change="selectOption('m', idx + 1)"
                                     class="peer sr-only" />
                                 <div class="w-10 h-10 rounded-full border-2 border-stone-200 flex items-center justify-center transition-all bg-white text-transparent peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white shadow-sm">
@@ -129,9 +139,12 @@
                             </label>
 
                             <!-- Least Radio -->
-                            <label class="cursor-pointer p-1.5 rounded-full hover:bg-stone-100 transition-colors" title="最不像我">
+                            <label class="cursor-pointer p-1.5 rounded-full hover:bg-stone-100 transition-colors" 
+                                :class="{'opacity-20 cursor-not-allowed pointer-events-none': currentAnswer?.m === idx + 1}"
+                                title="最不像我">
                                 <input type="radio" :name="'l-mobile-'+currentQuestion.id+'-'+idx" 
                                     :checked="currentAnswer?.l === idx + 1"
+                                    :disabled="currentAnswer?.m === idx + 1"
                                     @change="selectOption('l', idx + 1)"
                                     class="peer sr-only" />
                                 <div class="w-10 h-10 rounded-full border-2 border-stone-200 flex items-center justify-center transition-all bg-white text-transparent peer-checked:border-stone-400 peer-checked:bg-stone-400 peer-checked:text-white shadow-sm">
@@ -163,7 +176,7 @@
       </div>
 
       <!-- Result Mode -->
-      <div v-else class="space-y-12 animate-fade-in-up pb-20">
+      <div v-else class="space-y-12 animate-fade-in-up pb-20 w-full">
           
           <!-- Hero Result Card -->
           <div class="relative bg-white rounded-2xl shadow-2xl shadow-stone-300/60 p-6 md:p-12 text-center border border-white/50 overflow-hidden">
@@ -253,6 +266,7 @@
       </div>
 
     </div>
+    </div>
   </div>
 </template>
 <script setup>
@@ -301,8 +315,55 @@ onMounted(() => {
     }
 })
 
+
 function selectOption(type, idx) {
+    // type: 'm' or 'l', idx: 1-4
+    
+    // Check if the other type has selected this idx
+    const currentAns = quizStore.answers[currentQIdx.value] || {}
+    const otherType = type === 'm' ? 'l' : 'm'
+    
+    if (currentAns[otherType] === idx) {
+        // Option is already selected as the other type.
+        // Rule: Can't be both M and L. 
+        // Behavior: Clear the other type? Or prevent selection?
+        // User said: "置灰不让选". So we should disable the radio input in the template.
+        // But what if user clicks it? We should probably just clear the other one if they click.
+        // User request "置灰不让选" usually means "Disabled".
+        // Let's implement disabling in template.
+        // Here in logic, if they somehow click it (e.g. programmatically), we swap? No, let's keep it simple.
+        // But for "Auto Next", we need to check if both are filled.
+        
+        // Actually, if we disable in UI, we don't need extra logic here for prevention.
+        // But we DO need auto-next logic.
+    }
+
     quizStore.selectOption(type, idx)
+    
+    // Auto-advance checking
+    // We need to wait for the store to update? quizStore.selectOption is sync (if pinia action is sync).
+    // Let's get the updated answer.
+    const updatedAns = quizStore.answers[currentQIdx.value]
+    
+    if (updatedAns && updatedAns.m && updatedAns.l) {
+        // Both selected.
+        // Check if they are valid (not same index). The UI should prevent this, but let's be safe.
+        if (updatedAns.m !== updatedAns.l) {
+             if (currentQIdx.value < totalQ.value - 1) {
+                setTimeout(() => {
+                    quizStore.nextQuestion()
+                }, 300) // Small delay for visual feedback
+             } else {
+                 // Last question, maybe auto-submit? Or show "Finish" button?
+                 // Usually on last question we let user click "Finish" or "Submit".
+                 // But BrainTest auto-finishes.
+                 // Let's auto-submit if it's the last one too? 
+                 // BrainTest has a explicit "View Result" button on last step.
+                 // User said "like brain test". BrainTest: `if (currentIndex.value < questions.length - 1) ... next`
+                 // So only auto-next if NOT last.
+             }
+        }
+    }
 }
 
 function handleNext() {
@@ -390,5 +451,20 @@ function quickFill() {
 }
 .animate-fade-in-up {
     animation: fadeInUp 0.5s ease-out forwards;
+}
+
+/* Custom Scrollbar */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.2);
 }
 </style>
