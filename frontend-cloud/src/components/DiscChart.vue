@@ -3,7 +3,7 @@
     <!-- Glass Background Effect -->
     <div class="absolute inset-0 bg-gradient-to-br from-white/40 to-white/10 rounded-xl backdrop-blur-sm -z-10 border border-white/20 shadow-xl group-hover:shadow-2xl transition-all duration-500"></div>
 
-    <svg width="340" height="550" viewBox="0 0 340 550" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
+    <svg viewBox="0 0 340 550" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-lg mx-auto max-w-[340px]">
       <defs>
         <!-- Gradients -->
         <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">

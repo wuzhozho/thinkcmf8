@@ -4,7 +4,10 @@
     <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity" @click="handleCancel"></div>
     
     <!-- Modal Card -->
-    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm border border-stone-100 transform transition-all scale-100">
+    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-full border border-stone-100 transform transition-all scale-100 max-h-[90vh] flex flex-col" :class="[maxWidth]">
+      
+      <slot>
+          <!-- Default specific content if no slot provided -->
       <h3 class="text-xl font-bold text-[#1C1917] mb-3">{{ title }}</h3>
       <p class="text-[#57534E] mb-8 leading-relaxed">
         {{ message }}
@@ -24,6 +27,7 @@
           {{ confirmText }}
         </button>
       </div>
+      </slot>
     </div>
   </div>
 </template>
@@ -32,9 +36,10 @@
 defineProps({
   show: Boolean,
   title: { type: String, default: '确认' },
-  message: { type: String, required: true },
+  message: { type: String, default: '' },
   confirmText: { type: String, default: '确定' },
-  cancelText: { type: String, default: '取消' }
+  cancelText: { type: String, default: '取消' },
+  maxWidth: { type: String, default: 'max-w-sm' }
 })
 
 const emit = defineEmits(['confirm', 'cancel'])

@@ -35,10 +35,20 @@
                 <h1 class="text-xl font-bold tracking-tight">Admin Dashboard</h1>
                 <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full uppercase tracking-widest">DISC Only</span>
             </div>
-            <div class="flex items-center gap-4">
-                <router-link to="/" class="text-sm font-bold text-stone-500 hover:text-stone-900 transition-colors">返回首页</router-link>
-                <div class="h-4 w-px bg-stone-200"></div>
-                <button @click="handleLogout" class="text-sm font-bold text-red-500 hover:text-red-700 transition-colors">退出登录</button>
+            <div class="flex items-center gap-2">
+                <router-link to="/" class="p-2 text-stone-400 hover:text-stone-900 transition-colors rounded-full hover:bg-stone-100/50" title="返回首页">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                    </svg>
+                </router-link>
+                
+                <div class="h-6 w-px bg-stone-200 mx-2"></div>
+                
+                <button @click="handleLogout" class="p-2 text-stone-400 hover:text-red-500 transition-colors rounded-full hover:bg-stone-100/50" title="退出登录">
+                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                     </svg>
+                </button>
             </div>
         </header>
 
@@ -84,8 +94,9 @@
                                 <tr v-for="row in results" :key="row.id" class="hover:bg-stone-50 transition-colors">
                                     <td class="px-6 py-4 font-mono text-stone-400">#{{ row.id }}</td>
                                     <td class="px-6 py-4 font-bold text-stone-800">{{ row.user_name }}</td>
-                                    <td class="px-6 py-4">
-                                        <span class="px-2 py-1 bg-amber-50 text-amber-700 rounded text-xs font-bold">{{ row.result_type }}</span>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                        <button @click="viewResult(row)" class="text-stone-600 hover:text-stone-900 transition-colors">详情</button>
+                                        <button @click="deleteRow(row.id)" class="text-red-400 hover:text-red-600 transition-colors">删除</button>
                                     </td>
                                     <td class="px-6 py-4 text-stone-500 font-mono text-xs">{{ new Date(row.created_at).toLocaleString() }}</td>
                                     <td class="px-6 py-4 font-mono text-xs text-stone-400 max-w-xs truncate" :title="row.scores_json">{{ row.scores_json }}</td>
@@ -161,6 +172,26 @@
             </div>
 
         </main>
+
+        <!-- Fullscreen Details Overlay (No Modal) -->
+        <div v-if="showResultModal" class="fixed inset-0 z-50 bg-stone-50 overflow-y-auto animate-fade-in">
+            <div class="max-w-5xl mx-auto min-h-screen bg-white shadow-2xl relative">
+                <!-- Close Button (Sticky) -->
+                <div class="sticky top-0 z-50 flex justify-end p-4 bg-white/80 backdrop-blur-md border-b border-stone-100">
+                    <button 
+                        @click="closeResult" 
+                        class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 rounded-full font-bold flex items-center gap-2 transition-all shadow-sm"
+                    >
+                        <span>✕ 关闭</span>
+                    </button>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 md:p-10 pb-20" v-if="selectedResult">
+                    <AssessmentReport :result="selectedResult" :show-actions="false" />
+                </div>
+            </div>
+        </div>
     </div>
   </div>
 </template>
@@ -168,8 +199,13 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import Toast from '@/components/Toast.vue'
+import Modal from '@/components/Modal.vue'
+import AssessmentReport from '@/components/AssessmentReport.vue'
+import { TYPE_CODE_MAP } from '@/utils/discScoring'
 
 const toastRef = ref(null)
+const showResultModal = ref(false)
+const selectedResult = ref(null)
 const loading = ref(false)
 const isAuthenticated = ref(false)
 const token = ref(localStorage.getItem('admin_token') || '')
@@ -219,6 +255,87 @@ function handleLogout() {
     isAuthenticated.value = false
     token.value = ''
     loginForm.value = { username: '', password: '' }
+}
+
+async function viewResult(row) {
+    try {
+        if (!row.scores_json) {
+            showToast('数据不完整', 'error')
+            return
+        }
+        let scores = JSON.parse(row.scores_json)
+        
+        // 兼容旧数据：如果没有 coords，根据 segments 反推
+        if (!scores.coords && scores.m && scores.l && scores.diff) {
+             // Helper to convert segment (1-7) to approximate px
+             // Formula from discScoring: 
+             // Seg = ceil(pos/4) -> Pos approx = Seg * 4 - 1.5 (Middle of 4 values? max 28)
+             // Let's use: Pos = (Seg * 4) - 2
+             // PX = 415 - 10.5 * Pos + 10.5
+             const getPx = (seg) => {
+                 const pos = (seg * 4) - 2
+                 return 415 - 10.5 * pos + 10.5
+             }
+             
+             scores.coords = {
+                 m: { d: getPx(scores.m.d), i: getPx(scores.m.i), s: getPx(scores.m.s), c: getPx(scores.m.c) },
+                 l: { d: getPx(scores.l.d), i: getPx(scores.l.i), s: getPx(scores.l.s), c: getPx(scores.l.c) },
+                 diff: { d: getPx(scores.diff.d), i: getPx(scores.diff.i), s: getPx(scores.diff.s), c: getPx(scores.diff.c) }
+             }
+             // Ensure segments structure matches expected (it does: m: {d,i,s,c})
+             // Also need segments nesting? 
+             // Old data: { m: {d:7...}, l:..., diff:... } -> matches result.segments structure
+             // But result object structure expects:
+             // { resultName, segments: {...}, coords: {...} }
+             // Variable 'scores' here IS the segments object in old data?
+             // Let's wrapping it
+             scores = {
+                 resultName: row.result_type,
+                 segments: scores,
+                 coords: scores.coords,
+                 typeCode: scores.typeCode || TYPE_CODE_MAP[row.result_type] || "00" // Ensure typeCode exists
+             }
+        } else {
+             // New Data: ensure typeCode is present (it should be in scores object if stored fully)
+             // But if specific version didn't store it, patch it
+             if (!scores.typeCode) {
+                 scores.typeCode = TYPE_CODE_MAP[scores.resultName] || TYPE_CODE_MAP[row.result_type] || "00"
+             }
+        }
+        
+        selectedResult.value = scores
+        showResultModal.value = true
+    } catch (e) {
+        console.error(e)
+        showToast('数据解析失败', 'error')
+    }
+}
+
+async function deleteRow(id) {
+    if (!confirm('确定删除这条记录吗？')) return
+    loading.value = true
+    try {
+        const res = await fetch(`/api/admin/data/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token.value}` }
+        })
+        if (res.status === 401) {
+            handleLogout()
+            return
+        }
+        const data = await res.json()
+        if (data.success) {
+            showToast('记录已删除')
+            fetchData() // Refresh the list
+        } else {
+            showToast(data.error || '删除失败', 'error')
+        }
+    } catch (e) {
+        console.error(e)
+        showToast('操作失败', 'error')
+    } finally {
+        loading.value = false
+    }
 }
 
 async function fetchData() {
@@ -345,5 +462,50 @@ onMounted(() => {
         fetchData()
         fetchConfigs()
     }
+    window.addEventListener('popstate', onPopState)
 })
+
+onUnmounted(() => {
+    window.removeEventListener('popstate', onPopState)
+})
+
+// History Management
+function onPopState(event) {
+    if (showResultModal.value) {
+        showResultModal.value = false
+        // If we are closing via Back button, we don't need to go back again.
+        // The state is already popped.
+    }
+}
+
+// Watch modal state to push/manage history
+import { watch, onUnmounted } from 'vue'
+watch(showResultModal, (newVal) => {
+    if (newVal) {
+        // Push a new state so "Back" button (or swipe) will close modal
+        history.pushState({ modal: 'result' }, '')
+    } else {
+        // If closed programmatically (not by back button), we might need to go back?
+        // If we pushState on open, we create a history entry.
+        // If we close via Close Button -> history.back() -> popstate -> closed.
+        // If we close via "showResultModal = false" (programmatic), the history entry REMAINS.
+        // So if user clicks Back later, they might go "back" to the modal open state?
+        // Actually, pushing state creates a new entry.
+        // If we are at [Dash, Modal].
+        // Programmatic close: [Dash, Modal*] (we are still at Modal URL/State but view is hidden).
+        // User clicks Back -> [Dash]. popstate fires. showResultModal is already false. Nothing happens.
+        // This effectively requires user to press back TWICE to leave dashboard?
+        // To fix this: check if history.state.modal is true, then back().
+        if (history.state && history.state.modal === 'result') {
+            history.back()
+        }
+    }
+})
+
+// Updated Close Function (Triggered by button)
+function closeResult() {
+    history.back()
+    // This will trigger popstate, setting showResultModal = false.
+}
+// Note: In template, @click="showResultModal = false" should be changed to @click="closeResult"
 </script>

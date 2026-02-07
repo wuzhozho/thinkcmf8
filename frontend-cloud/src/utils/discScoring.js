@@ -14,7 +14,7 @@ const TYPE_MAP = {
 }
 
 // 类型名称 -> typeCode 的映射（完全按照原 PHP DiscController.php 313-342 行的逻辑）
-const TYPE_CODE_MAP = {
+export const TYPE_CODE_MAP = {
     "成就者": "01",
     "经纪人": "02",
     "评估者": "03",
