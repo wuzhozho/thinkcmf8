@@ -20,6 +20,11 @@ const router = createRouter({
       path: '/brain-test',
       name: 'brain-test',
       component: BrainTest
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('../views/AdminView.vue')
     }
   ]
 })

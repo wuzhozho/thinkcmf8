@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -185,10 +185,75 @@ function quickFill() {
   // Jump to last question so user can see verify and submit
   currentIndex.value = questions.length - 1;
 }
+
+// Lock Logic
+const isLocked = ref(true) 
+const lockLoading = ref(true)
+const lockReason = ref('')
+const passwordInput = ref('')
+
+onMounted(async () => {
+    try {
+        const res = await fetch('/api/verify-brain')
+        const data = await res.json()
+        if (data.locked) {
+             isLocked.value = true
+             lockReason.value = data.message || "请输入访问密码"
+             if (data.reason === 'expired') {
+                 // Expired
+                 lockReason.value = data.message
+             }
+        } else {
+            isLocked.value = false
+        }
+    } catch(e) {
+        console.error(e)
+        // Fail open or closed? Closed is safer, but for demo maybe open.
+        // Let's keep it closed if error prevents check.
+    } finally {
+        lockLoading.value = false
+    }
+})
+
+async function unlock() {
+    if (!passwordInput.value) return
+    try {
+        const res = await fetch('/api/verify-brain', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ password: passwordInput.value })
+        })
+        const data = await res.json()
+        if (data.success) {
+            isLocked.value = false
+        } else {
+            alert(data.message || "密码错误")
+        }
+    } catch(e) {
+        alert("网络错误")
+    }
+}
 </script>
 
 <template>
-  <div class="h-screen w-full bg-[#F5F5F7] text-[#1D1D1F] font-sans selection:bg-indigo-500/20 overflow-hidden flex flex-col">
+  <div class="h-screen w-full bg-[#F5F5F7] text-[#1D1D1F] font-sans selection:bg-indigo-500/20 overflow-hidden flex flex-col relative">
+    
+    <!-- Lock Screen -->
+    <div v-if="isLocked || lockLoading" class="fixed inset-0 z-[100] bg-[#F5F5F7] flex flex-col items-center justify-center p-6 space-y-8 text-center transition-all">
+        <div v-if="lockLoading" class="animate-spin rounded-full h-10 w-10 border-b-2 border-stone-800"></div>
+        <div v-else class="w-full max-w-sm space-y-6 animate-fade-in-up">
+             <div class="text-6xl mb-4">🔒</div>
+             <h2 class="text-2xl font-black text-[#1D1D1F]">{{ lockReason || '访问受限' }}</h2>
+             
+             <div v-if="lockReason !== '测评已停止开放'" class="space-y-4">
+                 <p class="text-stone-500 font-medium">本测试需要密码访问</p>
+                 <input type="password" v-model="passwordInput" placeholder="请输入密码" class="w-full px-6 py-4 bg-white rounded-2xl border border-stone-200 text-center text-xl font-bold focus:outline-none focus:ring-4 focus:ring-stone-200 transaction-all placeholder:text-stone-300 shadow-sm" @keyup.enter="unlock" />
+                 <button @click="unlock" class="w-full py-4 bg-[#1D1D1F] text-white rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 active:scale-95">解锁进入</button>
+             </div>
+             
+             <button @click="goHome" class="text-stone-400 font-bold text-sm tracking-widest hover:text-stone-600 transition-colors uppercase mt-8 block mx-auto">返回首页</button>
+        </div>
+    </div>
     <!-- Dynamic Background -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute -top-[30%] -left-[10%] w-[70vw] h-[70vw] bg-indigo-200/30 rounded-full blur-[120px] mix-blend-multiply animate-blob"></div>

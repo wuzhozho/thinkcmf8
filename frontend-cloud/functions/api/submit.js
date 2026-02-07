@@ -16,6 +16,17 @@ export async function onRequestPost({ request, env }) {
 
     // Insert into D1
     // The binding name "DB" must match wrangler.toml [[d1_databases]] binding
+    
+    // User Request: Do not record Brain Test data
+    if (resultType === 'brain') {
+        return new Response(JSON.stringify({ 
+            success: true, 
+            message: "Brain Test results are not stored per configuration." 
+        }), {
+            headers: { "Content-Type": "application/json" }
+        });
+    }
+
     const result = await env.DB.prepare(
       `INSERT INTO results (user_name, scores_json, result_type) VALUES (?, ?, ?)`
     )

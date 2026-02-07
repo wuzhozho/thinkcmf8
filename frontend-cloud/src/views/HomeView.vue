@@ -122,6 +122,9 @@ const continueTest = () => {
       </div>
       
       <p class="text-[10px] font-bold text-[#1D1D1F]/20 mt-8 md:mt-10 tracking-widest uppercase shrink-0">© DISC Professional Profile By Antigravity</p>
+      <div class="mt-2 text-[10px] text-[#1D1D1F]/10 hover:text-[#1D1D1F]/40 transition-colors cursor-pointer select-none" @dblclick="router.push('/admin')">
+          Manage
+      </div>
     </div>
 
   </div>
