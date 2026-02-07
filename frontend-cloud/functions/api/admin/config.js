@@ -11,27 +11,30 @@ export async function onRequest({ request, env }) {
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   if (request.method === 'GET') {
-      const configs = await env.DB.prepare('SELECT * FROM config').all();
-      // Transform to object
-      const configObj = {};
-      if (configs.results) {
-          configs.results.forEach(c => configObj[c.key] = c.value);
-      }
-      return new Response(JSON.stringify(configObj), { headers: { "Content-Type": "application/json" } });
+    const config = {};
+    const keys = ['assessment_password', 'assessment_expiry'];
+
+    for (const key of keys) {
+        const row = await env.DB.prepare('SELECT value FROM config WHERE key = ?').bind(key).first();
+        if (row) config[key] = row.value;
+    }
+
+    // Admin password logic remains same...
+    
+    return new Response(JSON.stringify(config), { headers: { "Content-Type": "application/json" } });
   }
 
   if (request.method === 'POST') {
       const body = await request.json();
-      // body: { brain_test_password, brain_test_expiry, new_admin_password }
+      // body: { assessment_password, assessment_expiry, new_admin_password }
       
       try {
-          if (body.brain_test_password !== undefined) {
-              await env.DB.prepare('INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?')
-                .bind('brain_test_password', body.brain_test_password, body.brain_test_password).run();
+          // Save Assessment Config
+          if (body.assessment_password !== undefined) {
+               await env.DB.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('assessment_password', body.assessment_password).run();
           }
-          if (body.brain_test_expiry !== undefined) {
-              await env.DB.prepare('INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?')
-                .bind('brain_test_expiry', body.brain_test_expiry, body.brain_test_expiry).run();
+          if (body.assessment_expiry !== undefined) {
+               await env.DB.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('assessment_expiry', body.assessment_expiry).run();
           }
           
           if (body.new_admin_password) {

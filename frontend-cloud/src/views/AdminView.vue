@@ -106,26 +106,31 @@
             <!-- Config Tab -->
             <div v-else class="max-w-xl space-y-10">
                 
-                <!-- Section: Brain Test Lock -->
+                <!-- Section: Assessment Config -->
                 <section class="space-y-6">
                     <div>
-                        <h2 class="text-lg font-bold text-stone-900 mb-1">全脑测试访问控制</h2>
+                        <h2 class="text-lg font-bold text-stone-900 mb-1">测评访问控制</h2>
                         <p class="text-sm text-stone-500">配置访问密码和有效期。留空则表示不设防。</p>
                     </div>
                     
                     <div class="space-y-4 bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
-                        <div>
-                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">访问密码</label>
-                            <input type="text" v-model="configForm.brain_test_password" class="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded focus:ring-2 focus:ring-stone-900 focus:outline-none transition-all" placeholder="例如: 123456" />
+                        <h3 class="text-lg font-bold text-stone-900 mb-4 border-l-4 border-amber-600 pl-3">DISC 测评配置</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-stone-700 mb-1">测评访问密码</label>
+                                <input type="text" v-model="configForm.assessment_password" placeholder="留空则不设密码" class="w-full px-4 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900 transition-colors bg-stone-50" />
+                                <p class="text-xs text-stone-400 mt-1">设置后，用户进入DISC测评前必须输入此密码。</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-stone-700 mb-1">自动停止时间</label>
+                                <input type="datetime-local" v-model="configForm.assessment_expiry" class="w-full px-4 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900 transition-colors bg-stone-50" />
+                                <p class="text-xs text-stone-400 mt-1">超过此时间后，将无法进入测评。</p>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">有效期截止</label>
-                            <input type="datetime-local" v-model="configForm.brain_test_expiry" class="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded focus:ring-2 focus:ring-stone-900 focus:outline-none transition-all" />
-                            <p class="text-xs text-stone-400 mt-1">当前设置: {{ configForm.brain_test_expiry || '无期限' }}</p>
-                        </div>
+
                         <div class="pt-2">
-                            <button @click="saveBrainConfig" class="px-6 py-2 bg-stone-900 text-white font-bold rounded text-sm hover:bg-black transition-colors">
-                                保存全脑配置
+                            <button @click="saveAssessmentConfig" class="px-6 py-2 bg-stone-900 text-white font-bold rounded text-sm hover:bg-black transition-colors">
+                                保存配置
                             </button>
                         </div>
                     </div>
@@ -176,7 +181,10 @@ if (token.value) {
 const loginForm = ref({ username: '', password: '' })
 const currentTab = ref('data') // 'data' | 'config'
 const results = ref([])
-const configForm = ref({ brain_test_password: '', brain_test_expiry: '' })
+const configForm = ref({
+    assessment_password: '',
+    assessment_expiry: '',
+})
 const adminPassForm = ref({ new_password: '' })
 
 // Actions
@@ -194,7 +202,7 @@ async function handleLogin() {
             localStorage.setItem('admin_token', data.token)
             isAuthenticated.value = true
             fetchData()
-            fetchConfig()
+            fetchConfigs()
             showToast('登录成功')
         } else {
             showToast(data.error || '登录失败', 'error')
@@ -233,7 +241,7 @@ async function fetchData() {
     }
 }
 
-async function fetchConfig() {
+async function fetchConfigs() {
     if (!token.value) return
     try {
         const res = await fetch('/api/admin/config', {
@@ -241,14 +249,14 @@ async function fetchConfig() {
         })
         const data = await res.json()
         // Map to form
-        if (data.brain_test_password) configForm.value.brain_test_password = data.brain_test_password
-        if (data.brain_test_expiry) configForm.value.brain_test_expiry = data.brain_test_expiry
+        if (data.assessment_password) configForm.value.assessment_password = data.assessment_password
+        if (data.assessment_expiry) configForm.value.assessment_expiry = data.assessment_expiry
     } catch (e) {
         console.error(e)
     }
 }
 
-async function saveBrainConfig() {
+async function saveAssessmentConfig() {
     loading.value = true
     try {
         const res = await fetch('/api/admin/config', {
@@ -258,8 +266,8 @@ async function saveBrainConfig() {
                 'Authorization': `Bearer ${token.value}`
             },
             body: JSON.stringify({
-                brain_test_password: configForm.value.brain_test_password,
-                brain_test_expiry: configForm.value.brain_test_expiry
+                assessment_password: configForm.value.assessment_password,
+                assessment_expiry: configForm.value.assessment_expiry
             })
         })
         const data = await res.json()
@@ -335,7 +343,7 @@ function showToast(msg, type = 'success') {
 onMounted(() => {
     if (isAuthenticated.value) {
         fetchData()
-        fetchConfig()
+        fetchConfigs()
     }
 })
 </script>

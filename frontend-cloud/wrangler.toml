@@ -8,7 +8,7 @@ build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "disc_prod"
-database_id = "YOUR-D1-DATABASE-ID"
+database_id = "local-disc-db-id"
 
 [vars]
 ADMIN_KEY = "your-secret-admin-key"
