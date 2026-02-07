@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import Assessment from '../views/Assessment.vue'
+import BrainTest from '../views/BrainTest.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,11 @@ const router = createRouter({
       path: '/assessment',
       name: 'assessment',
       component: Assessment
+    },
+    {
+      path: '/brain-test',
+      name: 'brain-test',
+      component: BrainTest
     }
   ]
 })

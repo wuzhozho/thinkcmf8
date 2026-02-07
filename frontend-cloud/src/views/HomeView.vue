@@ -86,8 +86,19 @@ const continueTest = () => {
           开始测试
         </button>
       </div>
+      <!-- 其他测试入口 -->
+      <div class="mt-8 pt-6 border-t border-stone-200">
+        <p class="text-sm text-stone-500 mb-3">更多测试</p>
+        <router-link 
+          to="/brain-test" 
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-full font-bold text-sm shadow-lg hover:shadow-xl transition-all"
+        >
+          <span>🧠</span>
+          <span>全脑测试</span>
+        </router-link>
+      </div>
       
-      <p class="text-xs text-stone-400">© DISC Professional Profile</p>
+      <p class="text-xs text-stone-400 mt-6">© DISC Professional Profile</p>
     </div>
 
   </div>
