@@ -13,6 +13,28 @@ const TYPE_MAP = {
     0: null // Mask/Invalid
 }
 
+// 类型名称 -> typeCode 的映射（完全按照原 PHP DiscController.php 313-342 行的逻辑）
+const TYPE_CODE_MAP = {
+    "成就者": "01",
+    "经纪人": "02",
+    "评估者": "03",
+    "协谈者": "04",
+    "创意者": "05",
+    "开创者": "06",
+    "激发者": "07",
+    "调查者": "08",
+    "客观思考者": "09",
+    "完美主义者": "10",
+    "说服者": "11",
+    "务实者": "12",
+    "推广者": "13",
+    "成果导向者": "14",
+    "专业者": "15",
+    // 特殊类型
+    "规则型": "00",
+    "过度移动": "00"
+}
+
 // Graph Scaling Table ($pos array from PHP)
 // Format: [h, d1, i1, s1, c1, d2, i2, s2, c2, d3, i3, s3, c3]
 // Keys are strings "-28" to "28".
@@ -199,11 +221,15 @@ export function calculateDISC(answers) {
         diff: { d: getPx(pos.diff.d), i: getPx(pos.diff.i), s: getPx(pos.diff.s), c: getPx(pos.diff.c) },
     }
 
+    // 获取 typeCode（用于匹配 resultDescriptions.json）
+    const typeCode = TYPE_CODE_MAP[resultName] || "00"
+
     return {
         raw,
         pos,
         segments,
         resultName,
+        typeCode,
         coords
     }
 }

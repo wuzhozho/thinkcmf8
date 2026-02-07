@@ -6,12 +6,27 @@ import { useQuizStore } from '../stores/quiz'
 const router = useRouter()
 const store = useQuizStore()
 const nameInput = ref('')
+const hasSession = ref(false)
+const savedName = ref('')
+const savedProgress = ref(0)
+
+// Check for existing session
+if (store.userName && !store.isFinished && Object.keys(store.answers).length > 0) {
+    hasSession.value = true
+    savedName.value = store.userName
+    savedProgress.value = Math.round((Object.keys(store.answers).length / store.questions.length) * 100)
+}
 
 const startTest = () => {
   if (nameInput.value.trim()) {
+    store.reset()
     store.setUserName(nameInput.value.trim())
     router.push('/assessment')
   }
+}
+
+const continueTest = () => {
+    router.push('/assessment')
 }
 </script>
 
@@ -30,8 +45,28 @@ const startTest = () => {
         </p>
       </div>
       
+      <!-- 继续测试 Card -->
+      <div v-if="hasSession" class="bg-white border-l-4 border-[#CA8A04] rounded-r-xl p-6 shadow-lg shadow-stone-200/50 text-left mb-6 animate-fade-in-up">
+          <h3 class="font-bold text-[#1C1917] text-lg mb-1">欢迎回来, {{ savedName }}</h3>
+          <p class="text-[#57534E] text-sm mb-4">您上次完成了 {{ savedProgress }}% 的进度，是否继续？</p>
+          <div class="flex gap-4">
+              <button 
+                  @click="continueTest"
+                  class="flex-1 py-2 bg-[#1C1917] text-white rounded-lg font-semibold text-sm hover:bg-stone-800 transition-colors shadow-md"
+              >
+                  继续测试
+              </button>
+              <button 
+                  @click="hasSession = false"
+                  class="px-4 py-2 text-[#57534E] font-medium text-sm hover:text-[#CA8A04] transition-colors"
+              >
+                  重新开始
+              </button>
+          </div>
+      </div>
+
       <!-- 姓名输入 Card -->
-      <div class="bg-white border border-[#E7E5E4] rounded-2xl p-8 shadow-xl shadow-stone-200/50 transition-all hover:shadow-2xl hover:shadow-stone-200/60">
+      <div v-else class="bg-white border border-[#E7E5E4] rounded-2xl p-8 shadow-xl shadow-stone-200/50 transition-all hover:shadow-2xl hover:shadow-stone-200/60">
         <label class="block text-left text-sm font-semibold text-[#1C1917] mb-2 pl-1">开始前，请告诉我您的名字</label>
         <div class="relative group">
           <input 

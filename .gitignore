@@ -15,3 +15,14 @@ Vagrantfile
 /config
 /docker/redis/data
 /docker/mysql/data
+dist
+
+# Frontend-Cloud (Vue + Cloudflare Workers)
+/frontend-cloud/node_modules
+/frontend-cloud/dist
+/frontend-cloud/.wrangler
+/frontend-cloud/.dev.vars
+/frontend-cloud/*.sqlite
+/frontend-cloud/*.sqlite-*
+/frontend-cloud/*.v1.sqlite
+/frontend-cloud/*.v1.sqlite-*
